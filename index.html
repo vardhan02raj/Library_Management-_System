@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetCare - Modern Pet Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login/Register Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <div class="auth-container">
+                <div class="auth-header">
+                    <h2 id="authTitle">Welcome to PetCare</h2>
+                    <p id="authSubtitle">Manage your pets with love and care</p>
+                </div>
+                
+                <form id="authForm" class="auth-form">
+                    <div class="form-group" id="nameFields" style="display: none;">
+                        <div class="name-row">
+                            <div class="form-group">
+                                <input type="text" id="firstName" class="form-control" placeholder="First Name" required>
+                            </div>
+                            <div class="form-group">
+                                <input type="text" id="lastName" class="form-control" placeholder="Last Name" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="email" id="email" class="form-control" placeholder="Email Address" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="text" id="username" class="form-control" placeholder="Username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="password" id="password" class="form-control" placeholder="Password" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn--primary btn--full-width auth-submit">Sign In</button>
+                </form>
+                
+                <div class="auth-switch">
+                    <p>Don't have an account? <a href="#" id="authSwitchLink">Sign up</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" class="app hidden">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-brand">
+                <h1>🐾 PetCare</h1>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-item active" data-view="dashboard">📊 Dashboard</button>
+                <button class="nav-item" data-view="pets">🐕 Pets</button>
+                <button class="nav-item" data-view="tasks">📅 Tasks</button>
+                <button class="nav-item" data-view="family">👨‍👩‍👧‍👦 Family</button>
+            </div>
+            <div class="nav-user">
+                <div class="user-info">
+                    <span id="currentUserName">John Doe</span>
+                    <span id="currentUserAvatar">👨</span>
+                </div>
+                <button id="logoutBtn" class="btn btn--outline btn--sm">Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view active">
+                <div class="dashboard-header">
+                    <h2>Dashboard</h2>
+                    <div class="quick-actions">
+                        <button class="btn btn--primary" id="quickAddTask">+ Add Task</button>
+                        <button class="btn btn--secondary" id="quickAddPet">+ Add Pet</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>📊 Overview</h3>
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <span class="stat-number" id="totalPets">0</span>
+                                <span class="stat-label">Total Pets</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="pendingTasks">0</span>
+                                <span class="stat-label">Pending Tasks</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number" id="todayTasks">0</span>
+                                <span class="stat-label">Due Today</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h3>⏰ Upcoming Tasks</h3>
+                        <div id="upcomingTasks" class="task-list"></div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <h3>🐕 Your Pets</h3>
+                        <div id="dashboardPets" class="pet-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pets View -->
+            <div id="petsView" class="view">
+                <div class="view-header">
+                    <h2>My Pets</h2>
+                    <button class="btn btn--primary" id="addPetBtn">+ Add New Pet</button>
+                </div>
+                <div id="petsGrid" class="pets-grid"></div>
+            </div>
+
+            <!-- Tasks View -->
+            <div id="tasksView" class="view">
+                <div class="view-header">
+                    <h2>Tasks</h2>
+                    <div class="task-filters">
+                        <select id="taskFilter" class="form-control">
+                            <option value="all">All Tasks</option>
+                            <option value="pending">Pending</option>
+                            <option value="completed">Completed</option>
+                            <option value="overdue">Overdue</option>
+                        </select>
+                        <button class="btn btn--primary" id="addTaskBtn">+ Add Task</button>
+                    </div>
+                </div>
+                <div id="tasksContainer" class="tasks-container"></div>
+            </div>
+
+            <!-- Family View -->
+            <div id="familyView" class="view">
+                <div class="view-header">
+                    <h2>Family Members</h2>
+                    <button class="btn btn--primary" id="inviteFamilyBtn">+ Invite Member</button>
+                </div>
+                <div id="familyMembers" class="family-grid"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Pet Modal -->
+    <div id="petModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="petModalTitle">Add New Pet</h3>
+                <button class="modal-close" id="closePetModal">&times;</button>
+            </div>
+            <form id="petForm" class="modal-form">
+                <div class="form-group">
+                    <label class="form-label">Pet Name</label>
+                    <input type="text" id="petName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pet Type</label>
+                    <select id="petType" class="form-control" required>
+                        <option value="">Select Pet Type</option>
+                        <option value="Dog">🐕 Dog</option>
+                        <option value="Cat">🐱 Cat</option>
+                        <option value="Bird">🦜 Bird</option>
+                        <option value="Fish">🐠 Fish</option>
+                        <option value="Rabbit">🐰 Rabbit</option>
+                        <option value="Hamster">🐹 Hamster</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Breed</label>
+                    <input type="text" id="petBreed" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date of Birth</label>
+                    <input type="date" id="petDOB" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Medical History</label>
+                    <textarea id="petMedicalHistory" class="form-control" rows="3" placeholder="Any medical history or notes..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn--secondary" id="cancelPetModal">Cancel</button>
+                    <button type="submit" class="btn btn--primary">Save Pet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="taskModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="taskModalTitle">Add New Task</h3>
+                <button class="modal-close" id="closeTaskModal">&times;</button>
+            </div>
+            <form id="taskForm" class="modal-form">
+                <div class="form-group">
+                    <label class="form-label">Task Title</label>
+                    <input type="text" id="taskTitle" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pet</label>
+                    <select id="taskPet" class="form-control" required>
+                        <option value="">Select Pet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Task Type</label>
+                    <select id="taskType" class="form-control" required>
+                        <option value="">Select Type</option>
+                        <option value="feeding">🍽️ Feeding</option>
+                        <option value="medical">🏥 Medical</option>
+                        <option value="exercise">🏃 Exercise</option>
+                        <option value="hygiene">🧼 Hygiene</option>
+                        <option value="grooming">✂️ Grooming</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea id="taskDescription" class="form-control" rows="3" placeholder="Task details..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Frequency</label>
+                        <select id="taskFrequency" class="form-control" required>
+                            <option value="daily">Daily</option>
+                            <option value="weekly">Weekly</option>
+                            <option value="monthly">Monthly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Time</label>
+                        <input type="time" id="taskTime" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Priority</label>
+                    <select id="taskPriority" class="form-control" required>
+                        <option value="low">Low</option>
+                        <option value="medium">Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn--secondary" id="cancelTaskModal">Cancel</button>
+                    <button type="submit" class="btn btn--primary">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
